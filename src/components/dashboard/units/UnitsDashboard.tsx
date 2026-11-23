@@ -354,7 +354,7 @@ export default function UnitsDashboard({
       type: unitForm.type,
       bedrooms: Number(unitForm.bedrooms),
       bathrooms: Number(unitForm.bathrooms),
-      areaSqm: Number(unitForm.areaSqm),
+      areaSqm: unitForm.type.trim().toUpperCase() === "STORAGE" ? undefined : Number(unitForm.areaSqm),
       state: unitForm.state,
       tourUrl: unitForm.tourUrl,
       photosFurnished: unitForm.photosFurnishedText
@@ -816,7 +816,7 @@ export default function UnitsDashboard({
                         <td>{unit.type || "Flat"}</td>
                         <td>{unit.bedrooms}</td>
                         <td>{unit.bathrooms}</td>
-                        <td>{unit.areaSqm} m²</td>
+                        <td>{unit.type !== "STORAGE" && <>{unit.areaSqm} m²</>}</td>
                         <td>
                           <span className={`badge badge-sm border ${getStateColor(unit.state)}`}>
                             {getStateLabel(unit.state)}
@@ -933,10 +933,12 @@ export default function UnitsDashboard({
                               <Bath className="w-3 h-3 text-gray-400" />
                               {unit.bathrooms}
                             </span>
-                            <span className="flex items-center gap-0.5">
-                              <Maximize className="w-3 h-3 text-gray-400" />
-                              {unit.areaSqm} m²
-                            </span>
+                            {unit.type !== "STORAGE" && (
+                              <span className="flex items-center gap-0.5">
+                                <Maximize className="w-3 h-3 text-gray-400" />
+                                {unit.areaSqm} m²
+                              </span>
+                            )}
                           </div>
                         </div>
                       );
@@ -1197,18 +1199,20 @@ export default function UnitsDashboard({
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text font-bold text-xs">Área Construida (m²)</span>
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={unitForm.areaSqm}
-                    onChange={(e) => setUnitForm({ ...unitForm, areaSqm: Number(e.target.value) })}
-                    className="input input-bordered w-full"
-                  />
-                </div>
+                {unitForm.type.trim().toUpperCase() !== "STORAGE" && (
+                  <div className="form-control">
+                    <label className="label">
+                      <span className="label-text font-bold text-xs">Área Construida (m²)</span>
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={unitForm.areaSqm}
+                      onChange={(e) => setUnitForm({ ...unitForm, areaSqm: Number(e.target.value) })}
+                      className="input input-bordered w-full"
+                    />
+                  </div>
+                )}
 
                 <div className="form-control">
                   <label className="label">
@@ -1412,12 +1416,14 @@ export default function UnitsDashboard({
                   <Bath className="w-4 h-4 text-gray-500" /> {selectedUnit.bathrooms || 0}
                 </span>
               </div>
-              <div className="bg-base-200/50 p-3 rounded-lg border text-center flex flex-col justify-center items-center">
-                <span className="text-[10px] text-gray-400 block uppercase">Área Total</span>
-                <span className="font-bold text-gray-800 text-sm flex items-center gap-1 mt-0.5">
-                  <Maximize className="w-4 h-4 text-gray-500" /> {selectedUnit.areaSqm || 0} m²
-                </span>
-              </div>
+              {selectedUnit.type !== "STORAGE" && (
+                <div className="bg-base-200/50 p-3 rounded-lg border text-center flex flex-col justify-center items-center">
+                  <span className="text-[10px] text-gray-400 block uppercase">Área Total</span>
+                  <span className="font-bold text-gray-800 text-sm flex items-center gap-1 mt-0.5">
+                    <Maximize className="w-4 h-4 text-gray-500" /> {selectedUnit.areaSqm || 0} m²
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Media Tabs Header */}

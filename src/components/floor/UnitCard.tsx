@@ -40,16 +40,12 @@ const UnitCard = ({
         </div>
         
         <div className="p-4 space-y-4">
-            <div className="flex justify-between items-center text-gray-600">
-                {unit.subtitle !== 'Terraza' && (
-                <div className="flex items-center gap-1.5">
-                    <Ruler size={14} strokeWidth={1.5} />
-                    <span className="text-xs font-medium">{unit.dimensions} m²</span>
-                </div>
-                )}
-                
-                {!isStorage && (
-                <>
+            {!isStorage && unit.subtitle !== 'Terraza' && (
+                <div className="flex justify-between items-center text-gray-600">
+                    <div className="flex items-center gap-1.5">
+                        <Ruler size={14} strokeWidth={1.5} />
+                        <span className="text-xs font-medium">{unit.dimensions} m²</span>
+                    </div>
                     <div className="flex items-center gap-1.5">
                         <Bed size={14} strokeWidth={1.5} />
                         <span className="text-xs font-medium">{unit.bedrooms}</span>
@@ -58,9 +54,8 @@ const UnitCard = ({
                         <Bath size={14} strokeWidth={1.5} />
                         <span className="text-xs font-medium">{unit.bathrooms}</span>
                     </div>
-                </>
-                )}
-            </div>
+                </div>
+            )}
             
             <div className="flex gap-2 pt-1">
                 <button 

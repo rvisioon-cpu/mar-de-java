@@ -36,6 +36,7 @@ const FloorContent = () => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [lastTouchDistance, setLastTouchDistance] = useState<number | null>(null);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const selectedPinRef = useRef<HTMLDivElement>(null);
   const floor = floorsData.find((f) => f.id === floorId);
 
   useEffect(() => {
@@ -155,11 +156,12 @@ const FloorContent = () => {
   const handleUnitLeave = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 1280) return;
 
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     hoverTimeoutRef.current = setTimeout(() => {
       if (!isConsultationOpen) {
         setSelectedUnit(null);
       }
-    }, 150);
+    }, 250);
   };
 
   const handleOpenConsultation = (e: React.MouseEvent, unitId: string, unitIdentifier?: string) => {
@@ -301,6 +303,7 @@ const FloorContent = () => {
             return (
               <div
                 key={unit.id}
+                ref={isSelected ? selectedPinRef : null}
                 className={`absolute group transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 z-10
                 ${isSelected ? 'scale-125 z-20' : 'hover:scale-110'}`}
                 style={{ left: `${center.x}%`, top: `${center.y}%` }}
@@ -319,24 +322,26 @@ const FloorContent = () => {
                   {unit.subtitle !== 'Terraza' && <div className={`w-2.5 h-2.5 rounded-full ${statusColor}`} />}
                   <span className="text-xs font-bold text-gray-800">{unit.identifier || unit.id}</span>
                 </div>
-
-                {isSelected && (
-                  <UnitPopover
-                    unit={unit}
-                    floorId={floor.id}
-                    scale={scale}
-                    onMouseEnter={handleUnitEnter}
-                    onMouseLeave={handleUnitLeave}
-                    onOpenConsultation={handleOpenConsultation}
-                    onNavigate={(path) => router.push(path)}
-                    openDirection={getUnitCenter(unit).y < 35 ? 'down' : 'up'}
-                  />
-                )}
               </div>
             );
           })}
         </div>
       </div>
+
+      {selectedUnit && (
+        <div className="pointer-events-none absolute inset-y-0 left-0 right-20 z-30 hidden xl:block">
+          <UnitPopover
+            anchorRef={selectedPinRef}
+            unit={selectedUnit}
+            floorId={floor.id}
+            onMouseEnter={handleUnitEnter}
+            onMouseLeave={handleUnitLeave}
+            onOpenConsultation={handleOpenConsultation}
+            onNavigate={(path) => router.push(path)}
+            openDirection={getUnitCenter(selectedUnit).y < 35 ? 'down' : 'up'}
+          />
+        </div>
+      )}
 
       <ConsultationModal
         isOpen={isConsultationOpen}

@@ -562,7 +562,7 @@ const UnitPage = () => {
                 <div className="flex-1 overflow-y-auto w-full xl:min-w-[420px]">
 
                     {/* [MOBILE View (< XL)] - Compact Centered Icons */}
-                    {unit.subtitle !== 'Terraza' && (
+                    {unit.type !== 'storage' && unit.subtitle !== 'Terraza' && (
                         <div className="block xl:hidden px-6 py-4 flex flex-col justify-center h-full">
                             <div className="bg-gray-50 rounded-2xl p-6 flex justify-center">
                                 <ul className="flex items-center gap-8 sm:gap-12">
@@ -625,7 +625,7 @@ const UnitPage = () => {
                         )}
 
                         {/* Installations List */}
-                        {unit.subtitle !== 'Terraza' && (
+                        {unit.type !== 'storage' && unit.subtitle !== 'Terraza' && (
                             <div>
                                 <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-900 mb-6">Instalaciones</h3>
                                 <ul className="space-y-6">

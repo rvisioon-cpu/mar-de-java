@@ -189,6 +189,18 @@ export const floorsData: Floor[] = [
         x: 22.02,
         y: 28.11,
         path: "M 27.96 32.3 L 28.19 23.11 L 16.29 22.95 L 15.63 34.07 Z"
+      },
+      {
+        id: "23",
+        floorId: "S2",
+        price: 0,
+        dimensions: 0,
+        status: 'available',
+        type: 'storage',
+        subtitle: 'Estacionamiento',
+        x: 50.08,
+        y: 26.6,
+        path: "M 44 23.1 L 56.16 23.1 L 56.16 30.1 L 44 30.1 Z"
       }
     ]
   },
