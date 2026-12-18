@@ -155,6 +155,15 @@ export default function DashboardClient({ initialStats, userRole }: DashboardCli
 
   const generalCards = [
     {
+      title: "Aperturas de recorridos 360°",
+      value: typeof stats.kuulaOpenings === "number" ? stats.kuulaOpenings.toLocaleString() : "—",
+      change: "Visor abierto; no mide reproducción",
+      icon: Eye,
+      color: "text-indigo-600",
+      iconBg: "bg-indigo-100",
+      borderColor: "border-indigo-200/50",
+    },
+    {
       title: "Visitas (sesiones)",
       value: stats.totalVisits.toLocaleString(),
       change: stats.visitsGrowth,

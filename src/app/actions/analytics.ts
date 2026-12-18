@@ -1,8 +1,8 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { pageViews, analyticsSessions, prospects, units, users, logs, floors, appointments } from "@/lib/db/schema";
-import { eq, and, isNull, isNotNull, gte, lte, count, desc, like, sql } from "drizzle-orm";
+import { tours, pageViews, analyticsSessions, prospects, units, users, logs, floors, appointments } from "@/lib/db/schema";
+import { eq, and, isNull, isNotNull, gte, lte, count, desc, like, notLike, sql } from "drizzle-orm";
 import { isAnalyticsId, isPublicAnalyticsPath, measuredDuration, VISIT_TIMEOUT_SECONDS } from "@/lib/analytics/policy";
 import { auth } from "@/auth";
 
@@ -22,7 +22,7 @@ export async function trackPageView(
   candidateSessionId?: string,
   candidatePageViewId?: string,
 ) {
-  if (!isPublicAnalyticsPath(path)) return { success: false, error: "Invalid public path" };
+  if (!isPublicAnalyticsPath(path) || path.startsWith(KUULA_OPEN_PREFIX)) return { success: false, error: "Invalid public path" };
   try {
     const db = await getDb();
     const pageViewId = isAnalyticsId(candidatePageViewId) ? candidatePageViewId : crypto.randomUUID();
@@ -85,6 +85,47 @@ function formatDuration(seconds: number): string {
 }
 
 // Action to get all dynamic stats for the dashboard
+const KUULA_OPEN_PREFIX = "/recorridos-apertura/";
+
+function isKuulaViewer(target: string | null | undefined) {
+  if (!target) return false;
+  try {
+    const url = new URL(target);
+    return url.origin === "https://kuula.co" && /^\/share\/(?:collection\/)?[A-Za-z0-9]+\/?$/.test(url.pathname);
+  } catch { return false; }
+}
+
+// Idempotent per mounted viewer; not a measurement of playback inside Kuula.
+export async function registerKuulaOpening(source: "catalog" | "unit", id: string, eventId: string) {
+  if ((source !== "catalog" && source !== "unit") || typeof id !== "string" ||
+    !/^[\w-]{1,96}$/.test(id) || typeof eventId !== "string" ||
+    !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(eventId)) return;
+  try {
+    const db = await getDb();
+    let target: string | null | undefined;
+    if (source === "unit") {
+      const [record] = await db.select({ target: units.tourUrl }).from(units)
+        .where(and(eq(units.id, id), isNull(units.deletedAt))).limit(1);
+      target = record?.target;
+    } else {
+      
+      const [record] = await db.select({ target: tours.targetUrl }).from(tours)
+        .where(and(eq(tours.id, id), eq(tours.isActive, true), isNull(tours.deletedAt))).limit(1);
+      target = record?.target;
+      
+    }
+    if (!isKuulaViewer(target)) return;
+    await db.insert(pageViews).values({
+      id: "kuula-" + eventId,
+      path: KUULA_OPEN_PREFIX + source + "/" + id,
+      deviceType: "unknown",
+      duration: 0,
+    }).onConflictDoNothing({ target: pageViews.id });
+  } catch (error) {
+    console.error("Could not register Kuula opening", error);
+  }
+}
+
 export async function getDashboardStats(filters?: {
   timeRange?: 'day' | 'week' | 'month' | 'custom';
   startDate?: string;
@@ -131,6 +172,9 @@ export async function getDashboardStats(filters?: {
       .select({ count: count() })
       .from(analyticsSessions)
       .where(and(gte(analyticsSessions.createdAt, start), lte(analyticsSessions.createdAt, end)));
+    const [kuulaOpeningsResult] = await db.select({ count: count() }).from(pageViews)
+      .where(and(like(pageViews.path, KUULA_OPEN_PREFIX + "%"), gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
+    const kuulaOpenings = kuulaOpeningsResult?.count ?? 0;
     const totalVisits = visitsResult?.count || 0;
 
     const [prevVisitsResult] = await db
@@ -282,7 +326,7 @@ export async function getDashboardStats(filters?: {
       .from(pageViews)
       .innerJoin(units, eq(pageViews.unitId, units.id))
       .innerJoin(floors, eq(units.floorId, floors.id))
-      .where(and(isNotNull(pageViews.unitId), gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
+      .where(and(isNotNull(pageViews.unitId), notLike(pageViews.path, KUULA_OPEN_PREFIX + "%"), gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
 
     const unitStatsMap = new Map<string, {
       unitId: string;
@@ -374,7 +418,7 @@ export async function getDashboardStats(filters?: {
         createdAt: pageViews.createdAt,
       })
       .from(pageViews)
-      .where(and(gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
+      .where(and(notLike(pageViews.path, KUULA_OPEN_PREFIX + "%"), gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
 
     const mapPathToZone = (path: string): string => {
       if (path === "/" || path === "/index") return "Inicio / Portada";
@@ -562,6 +606,7 @@ export async function getDashboardStats(filters?: {
       success: true,
       data: {
         totalVisits,
+        kuulaOpenings,
         visitsGrowth,
         totalProspects,
         prospectsGrowth,

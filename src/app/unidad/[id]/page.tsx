@@ -1,4 +1,5 @@
 "use client";
+import KuulaOpening from "@/components/KuulaOpening";
 import ImmersiveUnit from '@/components/UI/ImmersiveUnit'
 import {unitViewer} from '@/lib/immersive'
 import { useState, useRef, useEffect } from 'react';
@@ -343,7 +344,7 @@ const UnitPage = () => {
 
     if (viewMode === 'tour' && unit.tourUrl) {
         const src = unitViewer(unit.tourUrl, unit.identifier || undefined)
-        if (src !== unit.tourUrl) return <ImmersiveUnit src={src} close={() => handleViewChange('furnished')} />
+        if (src !== unit.tourUrl) return <ImmersiveUnit unitId={unitId} src={src} close={() => handleViewChange('furnished')} />
     }
 
     // Determine Main Content to display (Underneath video)
@@ -359,6 +360,7 @@ const UnitPage = () => {
         if (viewMode === 'tour' && unit?.tourUrl) {
             return (
                 <div className="w-full h-full bg-black">
+                    <KuulaOpening key={unitId} id={unitId} source="unit" />
                     <iframe
                         width="100%"
                         height="100%"
