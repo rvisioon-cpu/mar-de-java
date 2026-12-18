@@ -1,5 +1,6 @@
 "use client";
 
+import KuulaOpening from "@/components/KuulaOpening";
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Play, SlidersHorizontal, X } from 'lucide-react';
@@ -200,6 +201,7 @@ const RecorridosContent = () => {
 
         {/* Iframe Content */}
         <div className="flex-1 w-full h-full pt-0">
+            <KuulaOpening key={selectedTour.id} id={selectedTour.id} source="catalog" />
             <iframe 
                 src={selectedTour.target} 
                 className="w-full h-full border-0"
