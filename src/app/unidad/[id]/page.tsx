@@ -1,4 +1,6 @@
 "use client";
+import ImmersiveUnit from '@/components/UI/ImmersiveUnit'
+import {unitViewer} from '@/lib/immersive'
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Share2, X, MoreVertical, Menu, Ruler, Bed, Bath, PanelRightOpen, Rotate3d, ImageIcon, ChevronLeft, ChevronRight, Mail, FileText } from 'lucide-react';
@@ -337,6 +339,11 @@ const UnitPage = () => {
                 </button>
             </div>
         );
+    }
+
+    if (viewMode === 'tour' && unit.tourUrl) {
+        const src = unitViewer(unit.tourUrl, unit.identifier || undefined)
+        if (src !== unit.tourUrl) return <ImmersiveUnit src={src} close={() => handleViewChange('furnished')} />
     }
 
     // Determine Main Content to display (Underneath video)

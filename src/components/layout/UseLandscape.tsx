@@ -52,7 +52,7 @@ const UseLandscape = () => {
 
         // Keep the public landing page readable in portrait mode. The immersive
         // showroom still uses the landscape prompt and rotation below.
-        if (pathname === '/' || pathname?.startsWith('/dashboard') || pathname?.startsWith('/login')) {
+        if (pathname === '/' || pathname?.startsWith('/recorridos') || pathname?.startsWith('/unidad/') || pathname?.startsWith('/dashboard') || pathname?.startsWith('/login')) {
             setForcedLandscape(false);
             return;
         }
@@ -80,7 +80,7 @@ const UseLandscape = () => {
         }
     }, [isMobile, isPortrait, setForcedLandscape, pathname]);
 
-    const isOrientationManagedByPage = pathname === '/' || pathname?.startsWith('/dashboard') || pathname?.startsWith('/login') || pathname?.startsWith('/ubicacion');
+    const isOrientationManagedByPage = pathname === '/' || pathname?.startsWith('/recorridos') || pathname?.startsWith('/unidad/') || pathname?.startsWith('/dashboard') || pathname?.startsWith('/login') || pathname?.startsWith('/ubicacion');
     const showOverlay = !isOrientationManagedByPage && isMobile && isPortrait && !isForcedLandscape;
     if (!showOverlay) return null;
 
