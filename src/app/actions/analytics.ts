@@ -22,7 +22,7 @@ export async function trackPageView(
   candidateSessionId?: string,
   candidatePageViewId?: string,
 ) {
-  if (!isPublicAnalyticsPath(path)) return { success: false, error: "Invalid public path" };
+  if (!isPublicAnalyticsPath(path) || path.startsWith(KUULA_OPEN_PREFIX)) return { success: false, error: "Invalid public path" };
   try {
     const db = await getDb();
     const pageViewId = isAnalyticsId(candidatePageViewId) ? candidatePageViewId : crypto.randomUUID();

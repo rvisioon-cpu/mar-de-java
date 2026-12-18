@@ -1,5 +1,7 @@
 "use client";
 import KuulaOpening from "@/components/KuulaOpening";
+import ImmersiveUnit from '@/components/UI/ImmersiveUnit'
+import {unitViewer} from '@/lib/immersive'
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Share2, X, MoreVertical, Menu, Ruler, Bed, Bath, PanelRightOpen, Rotate3d, ImageIcon, ChevronLeft, ChevronRight, Mail, FileText } from 'lucide-react';
@@ -340,6 +342,11 @@ const UnitPage = () => {
         );
     }
 
+    if (viewMode === 'tour' && unit.tourUrl) {
+        const src = unitViewer(unit.tourUrl, unit.identifier || undefined)
+        if (src !== unit.tourUrl) return <ImmersiveUnit unitId={unitId} src={src} close={() => handleViewChange('furnished')} />
+    }
+
     // Determine Main Content to display (Underneath video)
     const renderContent = () => {
         if (viewMode === 'gallery') {
@@ -354,7 +361,7 @@ const UnitPage = () => {
             return (
                 <div className="w-full h-full bg-black">
                     <KuulaOpening key={unitId} id={unitId} source="unit" />
-            <iframe
+                    <iframe
                         width="100%"
                         height="100%"
                         style={{ width: '100%', height: '100%', border: 'none' }}
