@@ -1164,25 +1164,6 @@ const Contact = () => {
                 </div>
              </div>
 
-             <div>
-                <a href={config.company?.developerWebsite} target="_blank" rel="noopener noreferrer" className="inline-block">
-                    <h3 className="text-gray-800 hover:text-brand-primary transition-colors text-xs font-bold uppercase mb-2">{config.company?.developer}</h3>
-                </a>
-                <p className="text-gray-500 text-[10px] leading-relaxed mb-2">
-                    {config.company?.developerSlogan}
-                </p>
-                <div className="flex gap-4">
-                    {config.company?.developerSocials?.facebook && (
-                        <a href={config.company.developerSocials.facebook} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-brand-primary transition-colors"><Facebook size={16} /></a>
-                    )}
-                    {config.company?.developerSocials?.instagram && (
-                        <a href={config.company.developerSocials.instagram} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-brand-primary transition-colors"><Instagram size={16} /></a>
-                    )}
-                    {config.company?.developerSocials?.tiktok && (
-                        <a href={config.company.developerSocials.tiktok} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-brand-primary transition-colors"><TikTokIcon size={16} /></a>
-                    )}
-                </div>
-             </div>
         </div>
       </div>
 

@@ -233,15 +233,6 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                                 <img src="/identity/buleje-grupo-inmobiliario.png" alt={config.company?.realStateName} className="h-full w-auto object-contain" />
                             </span>
                         </a>
-                        <div className="hidden sm:block h-5 w-px bg-white/25" />
-                        <a
-                            href={config.company?.developerWebsite}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hidden sm:block text-[10px] text-white/60 hover:text-white/90 transition-colors font-secondary"
-                        >
-                            {new Date().getFullYear()}© {config.company?.developer}
-                        </a>
                     </div>
 
                     <span className="pointer-events-none absolute bottom-5 left-4 max-w-[42%] text-[8px] leading-tight text-white/55 font-secondary">
@@ -340,14 +331,6 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                                 />
                             </a>
                         )}
-                        <a
-                            href={config.company?.developerWebsite}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-secondary text-[11px] tracking-wide text-white/70 transition-colors hover:text-brand-yellow"
-                        >
-                            {new Date().getFullYear()} © {config.company?.developer}
-                        </a>
                         <p className="mx-auto mt-2 max-w-[245px] font-secondary text-[10px] leading-relaxed text-ocean-200/65">
                             Las imágenes están sujetas a <a href="/terminos-y-condiciones" className="underline transition-colors hover:text-white">términos y condiciones</a> de la inmobiliaria.
                         </p>

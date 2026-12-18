@@ -45,14 +45,6 @@ export interface ConfigProps {
       instagram: string;
       tiktok?: string;
     };
-    developer: string;
-    developerSlogan: string;
-    developerWebsite: string;
-    developerSocials: {
-      facebook: string;
-      instagram: string;
-      tiktok?: string;
-    };
   };
 }
 
@@ -100,14 +92,6 @@ const config: ConfigProps = {
       instagram: "https://instagram.com/inmobiliaria.buleje",
       tiktok: "https://tiktok.com/@inmobiliaria.buleje"
     },
-    developer: "Rvisioon",
-    developerSlogan: "Creamos experiencias visuales que conectan, inspiran y venden.",
-    developerWebsite: "https://rvisioon.pe/",
-    developerSocials: {
-      facebook: "https://www.facebook.com/profile.php?id=61585009776159",
-      instagram: "https://www.instagram.com/rvisioon/",
-      tiktok: "https://www.tiktok.com/@rvisioon"
-    }
   }
 };
 
