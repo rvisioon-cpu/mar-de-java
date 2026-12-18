@@ -1,4 +1,5 @@
 "use client";
+import KuulaOpening from "@/components/KuulaOpening";
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Share2, X, MoreVertical, Menu, Ruler, Bed, Bath, PanelRightOpen, Rotate3d, ImageIcon, ChevronLeft, ChevronRight, Mail, FileText } from 'lucide-react';
@@ -352,7 +353,8 @@ const UnitPage = () => {
         if (viewMode === 'tour' && unit?.tourUrl) {
             return (
                 <div className="w-full h-full bg-black">
-                    <iframe
+                    <KuulaOpening key={unitId} id={unitId} source="unit" />
+            <iframe
                         width="100%"
                         height="100%"
                         style={{ width: '100%', height: '100%', border: 'none' }}
